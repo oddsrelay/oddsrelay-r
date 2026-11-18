@@ -1,4 +1,4 @@
-# oddsrelay (development version)
+# oddsrelay 0.2.0
 
 * `or_events_state()` and `or_events_changes()`: each event's state in one
   region, and the changes after a position.
