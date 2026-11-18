@@ -1,3 +1,15 @@
+# oddsrelay (development version)
+
+* `or_events_state()` and `or_events_changes()`: each event's state in one
+  region, and the changes after a position.
+* Historical odds: `or_history_raw()`, `or_history_event()`, `or_closing()`,
+  `or_history_files()` and `or_download_file()`, which returns the file's
+  bytes as a raw vector.
+* Regions: `or_raw()` takes one region code or several international codes in
+  one call (`region = c("us", "global")`). The documentation covers the
+  regions, the `region_required`, `product_not_in_region` and
+  `date_out_of_range` error codes, and in-play prices.
+
 # oddsrelay 0.1.0
 
 * First release. One function for each GET route of the OddsRelay API, from

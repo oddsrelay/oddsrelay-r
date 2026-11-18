@@ -6,6 +6,13 @@
 #' event's raw prices. These calls spend tokens: pass `quote = TRUE` to learn
 #' what a call costs without making it.
 #'
+#' `region` is one of the codes `or_regions()` lists. `or_raw()` also takes
+#' several international codes as one board (`region = c("us", "global")`);
+#' `"uk"` is asked alone. The matched boards are served for `"uk"` only:
+#' elsewhere `or_odds()` signals `oddsrelay_product_not_in_region`. A call
+#' with no `region` reads `"uk"` when that is your account's home region, and
+#' signals `oddsrelay_region_required` otherwise.
+#'
 #' @param type The board: `"standard"`, `"2up"`, `"dutching"`, `"each-way"`,
 #'   `"extra-place"` or `"bog"`.
 #' @param id An event id: `event_id` on a board, or `id` on a raw page or an
@@ -88,6 +95,100 @@ or_bookmakers <- function(..., .key = NULL) {
 #' @export
 or_regions <- function(.key = NULL) {
   or_get("/v2/regions", key = resolve_key(.key))
+}
+
+#' Event states
+#'
+#' `or_events_state()` reads each event's state in one region: `scheduled`,
+#' `started`, `gone` or `merged`, a page at a time. `or_events_changes()`
+#' reads the state changes after `since`, in order. Keep the first page's
+#' `meta$since`, pass it as `since` with the same filters, then pass each
+#' reply's `meta$next_since`, at once while `meta$more` is `TRUE`. A `since`
+#' the API can no longer serve signals `oddsrelay_since_expired`: read the
+#' states again. These calls spend no tokens.
+#'
+#' @param since A position in the log: `meta$since` from `or_events_state()`,
+#'   or `meta$next_since` from the last `or_events_changes()` call.
+#' @inheritParams or_odds
+#' @inherit or_odds return
+#' @examplesIf interactive() && nzchar(Sys.getenv("ODDSRELAY_KEY"))
+#' states <- or_events_state(region = "us", sports = "basketball")
+#' changes <- or_events_changes(states$meta$since, region = "us", sports = "basketball")
+#' changes$meta$next_since
+#' @export
+or_events_state <- function(..., .key = NULL) {
+  or_get("/v2/events/state", list(...), resolve_key(.key))
+}
+
+#' @rdname or_events_state
+#' @export
+or_events_changes <- function(since, ..., .key = NULL) {
+  or_get("/v2/events/changes", c(list(since = since), list(...)), resolve_key(.key))
+}
+
+#' Historical odds
+#'
+#' `or_history_raw()` reads the raw board as it stood at one moment.
+#' `or_history_event()` reads one event's price changes over a window of up
+#' to 24 hours. `or_closing()` reads the opening and closing prices of the
+#' events that started on one UTC day. `or_history_files()` lists the bulk day
+#' files with each one's size and cost, and `or_download_file()` fetches one.
+#' All but `or_history_files()` spend tokens: pass `quote = TRUE` to learn
+#' what a call costs without making it. A file is charged in full when its
+#' download starts.
+#'
+#' Each region has its own archive with its own first day. A date before it
+#' signals `oddsrelay_date_out_of_range`, whose `error$earliest` and
+#' `error$latest` give the range that region holds. Outside `"uk"` the archive
+#' holds bookmakers only.
+#'
+#' @param date For `or_history_raw()`, the moment to read the board at, as a
+#'   date-time or an ISO 8601 string. For `or_closing()`, a UTC day, as a
+#'   `Date` or a `"YYYY-MM-DD"` string.
+#' @param sports One or more sport keys, or the start of one, such as
+#'   `"soccer"`.
+#' @param from The start of the window, as a date-time or an ISO 8601 string.
+#'   Pass `to` among the filters to end it before 24 hours.
+#' @param tier,sport,file The three parts of a file's `name` in
+#'   `or_history_files()`, such as `"closing"`, `"soccer"` and
+#'   `"2026-11-17.csv.gz"`.
+#' @inheritParams or_odds
+#' @return As for [or_odds()]. `or_download_file()` returns the file's bytes
+#'   as a raw vector, a gzip CSV as sent: write it with [writeBin()].
+#' @examplesIf interactive() && nzchar(Sys.getenv("ODDSRELAY_KEY"))
+#' or_closing("2026-11-17", "basketball", region = "us", quote = TRUE)
+#'
+#' files <- or_history_files(region = "uk")
+#' head(files$data[, c("name", "size", "cost")])
+#' @export
+or_history_raw <- function(date, sports, ..., .key = NULL) {
+  or_get("/v2/historical/odds/raw", c(list(date = date, sports = sports), list(...)), resolve_key(.key))
+}
+
+#' @rdname or_history_raw
+#' @export
+or_history_event <- function(id, from, ..., .key = NULL) {
+  path <- paste0("/v2/historical/events/", path_segment(id), "/odds")
+  or_get(path, c(list(from = from), list(...)), resolve_key(.key))
+}
+
+#' @rdname or_history_raw
+#' @export
+or_closing <- function(date, sports, ..., .key = NULL) {
+  or_get("/v2/historical/closing", c(list(date = date, sports = sports), list(...)), resolve_key(.key))
+}
+
+#' @rdname or_history_raw
+#' @export
+or_history_files <- function(..., .key = NULL) {
+  or_get("/v2/historical/files", list(...), resolve_key(.key))
+}
+
+#' @rdname or_history_raw
+#' @export
+or_download_file <- function(tier, sport, file, ..., .key = NULL) {
+  path <- paste("/v2/historical/files", path_segment(tier), path_segment(sport), path_segment(file), sep = "/")
+  or_get(path, list(...), resolve_key(.key))
 }
 
 #' Service state

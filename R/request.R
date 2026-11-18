@@ -79,8 +79,10 @@ or_get <- function(path, params = list(), key = "", simplify = TRUE) {
   status <- httr2::resp_status(resp)
   if (status == 304) return(with_headers(cached$body %||% list(), resp, not_modified = TRUE))
   if (status >= 400) stop(api_condition(resp, key))
+  type <- httr2::resp_content_type(resp) %||% ""
+  if (grepl("gzip", type, fixed = TRUE)) return(with_headers(httr2::resp_body_raw(resp), resp)) # a bulk file: never kept
   body <- httr2::resp_body_string(resp, encoding = "UTF-8")
-  if (grepl("json", httr2::resp_content_type(resp) %||% "", fixed = TRUE)) {
+  if (grepl("json", type, fixed = TRUE)) {
     body <- jsonlite::parse_json(body, simplifyVector = simplify, simplifyMatrix = FALSE)
   }
   etag <- httr2::resp_header(resp, "ETag")
@@ -113,7 +115,8 @@ with_headers <- function(x, resp, not_modified = FALSE) {
   attr(x, "etag") <- httr2::resp_header(resp, "ETag")
   attr(x, "request_id") <- httr2::resp_header(resp, "X-OddsRelay-Request-Id")
   attr(x, "not_modified") <- not_modified
-  if (!is.data.frame(x)) class(x) <- c("oddsrelay_result", class(x)) # printed without the attributes, below
+  # printed without the attributes, below; a file's bytes stay a plain raw vector
+  if (!is.data.frame(x) && !is.raw(x)) class(x) <- c("oddsrelay_result", class(x))
   x
 }
 

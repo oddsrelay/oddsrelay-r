@@ -145,6 +145,9 @@ test_that("every refusal is classed by its code and keeps the request id", {
     list("error-401.missing_api_key.json", 401L, "oddsrelay_missing_api_key"),
     list("error-403.sport_not_in_plan.json", 403L, "oddsrelay_sport_not_in_plan"),
     list("error-404.unknown_event.json", 404L, "oddsrelay_unknown_event"),
+    list("error-400.region_required.json", 400L, "oddsrelay_region_required"),
+    list("error-403.product_not_in_region.json", 403L, "oddsrelay_product_not_in_region"),
+    list("error-400.date_out_of_range.json", 400L, "oddsrelay_date_out_of_range"),
     list("error-503.temporarily_unavailable.json", 503L, "oddsrelay_temporarily_unavailable")
   )
   for (case in cases) {
@@ -156,6 +159,16 @@ test_that("every refusal is classed by its code and keeps the request id", {
     expect_match(conditionMessage(cnd), "request_id or_req_0")
   }
   expect_equal(cnd$error$code, "temporarily_unavailable")
+
+  mock_api(fixture_response("error-410.since_expired.json", 410L))
+  cnd <- expect_error(or_events_changes("00000000.1", .key = "test-key"), class = "oddsrelay_since_expired")
+  expect_s3_class(cnd, "oddsrelay_http_410")
+  expect_equal(cnd$error$oldest_since, "3fa9c1d2.1840221")
+
+  mock_api(fixture_response("error-400.date_out_of_range.json", 400L))
+  cnd <- expect_error(or_closing("2026-11-01", "basketball", region = "us", .key = "test-key"),
+                      class = "oddsrelay_date_out_of_range")
+  expect_equal(cnd$error$earliest, "2026-10-15T00:00:00.000Z")
 
   mock_api(fixture_response("error-400.unknown_sport.json", 400L))
   cnd <- expect_error(or_events("curling_xyz", .key = "test-key"), class = "oddsrelay_unknown_sport")

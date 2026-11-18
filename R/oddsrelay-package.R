@@ -38,6 +38,13 @@
 #' and `resets_at`. Branch on the class or `code`, never on the message. Quote
 #' `request_id` when you contact us.
 #'
+#' Three codes come with the regions: `oddsrelay_region_required` (your
+#' account's home region is not `"uk"`: pass `region`),
+#' `oddsrelay_product_not_in_region` (a matched board asked of a region that
+#' serves raw prices only) and `oddsrelay_date_out_of_range` (a historical
+#' date outside the region's archive; `error$earliest` and `error$latest`
+#' bound it).
+#'
 #' A 429 is retried for you: the package waits the `Retry-After` seconds and
 #' tries again, three requests in all, with a message before each wait, then
 #' signals `oddsrelay_http_429` with `retry_after`. Network failures are left as

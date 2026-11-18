@@ -6,7 +6,7 @@
 \alias{oddsrelay-package}
 \title{oddsrelay: Client for the 'OddsRelay' Sports Odds API}
 \description{
-Provides one function for each read endpoint of the 'OddsRelay' web service \url{https://oddsrelay.io/docs}, which serves bookmaker and exchange odds for the UK and Ireland. Requests ask for compressed replies, send entity tags so that unchanged data is not transferred again, wait as the service asks when it is busy, and signal refusals as classed conditions that carry the service's error code and request id. Replies are returned as lists and data frames, with the token and rate limit headers attached as attributes.
+Provides one function for each read endpoint of the 'OddsRelay' web service \url{https://oddsrelay.io/docs}, which serves bookmaker odds for the UK and Ireland and 20 more regions, with exchange lay prices for the UK and Ireland. Requests ask for compressed replies, send entity tags so that unchanged data is not transferred again, wait as the service asks when it is busy, and signal refusals as classed conditions that carry the service's error code and request id. Replies are returned as lists and data frames, with the token and rate limit headers attached as attributes.
 }
 \section{Your key}{
 
@@ -55,6 +55,13 @@ it. Each carries \code{status}, \code{code}, \code{request_id}, \code{error} (th
 object), \code{tokens} and \code{rate_limit}. A 402 also carries \code{cost}, \code{remaining}
 and \code{resets_at}. Branch on the class or \code{code}, never on the message. Quote
 \code{request_id} when you contact us.
+
+Three codes come with the regions: \code{oddsrelay_region_required} (your
+account's home region is not \code{"uk"}: pass \code{region}),
+\code{oddsrelay_product_not_in_region} (a matched board asked of a region that
+serves raw prices only) and \code{oddsrelay_date_out_of_range} (a historical
+date outside the region's archive; \code{error$earliest} and \code{error$latest}
+bound it).
 
 A 429 is retried for you: the package waits the \code{Retry-After} seconds and
 tries again, three requests in all, with a message before each wait, then

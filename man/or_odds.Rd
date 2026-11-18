@@ -41,6 +41,14 @@ exchange prices by event, unpaired, a page at a time. \code{or_event()} reads on
 event's raw prices. These calls spend tokens: pass \code{quote = TRUE} to learn
 what a call costs without making it.
 }
+\details{
+\code{region} is one of the codes \code{or_regions()} lists. \code{or_raw()} also takes
+several international codes as one board (\code{region = c("us", "global")});
+\code{"uk"} is asked alone. The matched boards are served for \code{"uk"} only:
+elsewhere \code{or_odds()} signals \code{oddsrelay_product_not_in_region}. A call
+with no \code{region} reads \code{"uk"} when that is your account's home region, and
+signals \code{oddsrelay_region_required} otherwise.
+}
 \examples{
 \dontshow{if (interactive() && nzchar(Sys.getenv("ODDSRELAY_KEY"))) withAutoprint(\{ # examplesIf}
 # What would it cost?

@@ -1,7 +1,8 @@
 # oddsrelay
 
-The OddsRelay R client. One function for each live-feed data and lookup route of the [OddsRelay API](https://oddsrelay.io/docs), which
-serves bookmaker and exchange odds for the UK & Ireland as JSON. Replies come back as lists and data frames.
+The OddsRelay R client. One function for each data, lookup and historical route of the [OddsRelay API](https://oddsrelay.io/docs), which
+serves bookmaker odds for the UK & Ireland and 20 more regions as JSON: raw prices in every region, and UK and Irish
+bookmakers matched to exchange lay prices. Replies come back as lists and data frames.
 
 ## Install
 
@@ -46,6 +47,23 @@ or_status()
 names(or_coverage(region = "uk")$products)
 ```
 
+## Regions
+
+Raw prices, in-play prices, event states and historical odds come from every region `or_regions()` lists. `or_raw()`
+takes one code, or several international codes in one call (`uk` is always asked alone). Every other function takes
+one code.
+
+```r
+page <- or_raw(region = "us", sports = "basketball")
+both <- or_raw(region = c("us", "global"), sports = "basketball") # one board, priced as the two together
+live <- or_raw(region = "us", sports = "basketball", in_play = "only") # prices on events in play
+```
+
+- The matched boards and the exchanges are served for `uk` only: elsewhere `or_odds()` signals
+  `oddsrelay_product_not_in_region`.
+- A call with no `region` reads `uk` when that is your account's home region. With another home region it signals
+  `oddsrelay_region_required`: pass `region`.
+
 ## Functions
 
 | Function | Route | What it returns |
@@ -55,6 +73,8 @@ names(or_coverage(region = "uk")$products)
 | `or_event(id, ...)` | `GET /v2/odds/event/{id}` | One event's raw prices |
 | `or_sports(...)` | `GET /v2/sports` | Sport and competition keys |
 | `or_events(sport, ...)` | `GET /v2/events` | Upcoming events for one sport key |
+| `or_events_state(...)` | `GET /v2/events/state` | Each event's state in one region: scheduled, started, gone or merged (no tokens) |
+| `or_events_changes(since, ...)` | `GET /v2/events/changes` | The state changes after `since`, in order (no tokens) |
 | `or_bookmakers(...)` | `GET /v2/bookmakers` | The bookmakers and exchanges you can filter on, with their keys |
 | `or_regions()` | `GET /v2/regions` | The region codes open to your key |
 | `or_coverage(...)` | `GET /v2/coverage` | Which bookmakers and sports each product carries (keyless; more detail with a key) |
@@ -64,8 +84,11 @@ names(or_coverage(region = "uk")$products)
 | `or_pricing()` | `GET /v2/pricing` | The token rate card |
 | `or_openapi()` | `GET /v2/openapi.json` | The API description (keyless) |
 | `or_healthz()` | `GET /healthz` | A plain-text liveness check (keyless) |
-
-The historical odds routes (`GET /v2/historical/*`) have no function yet.
+| `or_history_raw(date, sports, ...)` | `GET /v2/historical/odds/raw` | The raw board as it stood at one moment |
+| `or_history_event(id, from, ...)` | `GET /v2/historical/events/{id}/odds` | One event's price changes over a window of up to 24 hours |
+| `or_closing(date, sports, ...)` | `GET /v2/historical/closing` | Opening and closing prices of the events that started on one UTC day |
+| `or_history_files(...)` | `GET /v2/historical/files` | The bulk day files, with each one's size and cost |
+| `or_download_file(tier, sport, file, ...)` | `GET /v2/historical/files/{tier}/{sport}/{file}` | One bulk file, as a raw vector |
 
 Each returns the decoded body with every field kept, including fields the API adds after this release. Arrays of
 records become data frames, so `board$data` above is one. Pass `format = "bare"` where a route takes it to get the data
@@ -91,6 +114,38 @@ or_odds(
 
 The API checks every filter itself. An unknown name or value signals `oddsrelay_bad_request` or a more specific class
 such as `oddsrelay_unknown_sport`, and where the API lists the accepted values, `e$error$valid` holds them.
+
+## Historical odds
+
+```r
+board <- or_history_raw("2026-11-17T18:00:00Z", "basketball", region = "us")
+moves <- or_history_event(event_id, "2026-11-17T12:00:00Z", region = "us") # 24 hours from there, or pass to =
+lines <- or_closing("2026-11-17", "basketball", region = "us")
+
+files <- or_history_files(region = "uk")
+files$data[, c("name", "size", "cost")]
+packed <- or_download_file("closing", "soccer", "2026-11-17.csv.gz")
+writeBin(as.vector(packed), "2026-11-17.csv.gz") # a gzip CSV, saved as sent
+```
+
+Each region has its own archive with its own first day. A date before it signals `oddsrelay_date_out_of_range`, and
+`e$error$earliest` and `e$error$latest` give the range that region holds. Outside `uk` the archive holds bookmakers
+only. A file is charged in full when its download starts; `quote = TRUE` prices any of these calls first.
+
+## Event states
+
+`or_events_state()` is a snapshot of every event's state in one region, and `or_events_changes()` follows it. Neither
+spends tokens.
+
+```r
+states <- or_events_state(region = "us", sports = "basketball")
+since <- states$meta$since # from the first page
+
+changes <- or_events_changes(since, region = "us", sports = "basketball") # the same filters as the snapshot
+since <- changes$meta$next_since # call again at once while changes$meta$more is TRUE
+```
+
+If `since` is too old the API signals `oddsrelay_since_expired`: read the states again.
 
 ## Price a call before you make it
 
@@ -118,7 +173,7 @@ repeat {
 
 ## Paging
 
-`or_raw()`, `or_sports()` and `or_events()` return a page at a time. Pass the next page's cursor back as `cursor`:
+`or_raw()`, `or_sports()`, `or_events()`, `or_events_state()` and the history functions return a page at a time. Pass the next page's cursor back as `cursor`:
 
 ```r
 cursor <- NULL
