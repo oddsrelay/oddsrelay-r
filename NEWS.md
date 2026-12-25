@@ -1,8 +1,8 @@
 # oddsrelay 0.2.1
 
 * An empty `event_ids` is refused with an error. It was sent as an empty
-  value, which the API reads as every event: on the raw board, at the whole
-  board's price. `NULL`, which `c()` is too, is still left out and asks for
+  value, which the API then read as every event: on the raw board, at the
+  whole board's price. `NULL`, which `c()` is too, is still left out and asks for
   every event, so check the length of a list of ids you build.
 * The description and the README say in plain words what the API serves.
 

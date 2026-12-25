@@ -38,7 +38,7 @@ query_params <- function(params) {
          "Pass the key as `.key` or set the ODDSRELAY_KEY environment variable.", call. = FALSE)
   }
   names(params) <- gsub("_([a-z])", "\\U\\1", names(params), perl = TRUE)
-  # The API reads one with no id in it (empty, or commas and blanks) as every event, at the whole board's price.
+  # One with no id in it (empty, or commas and blanks) matches no event, and an empty reply would hide the mistake.
   if ("eventIds" %in% names(params) && !any(grepl("[[:alnum:]]", params[["eventIds"]]))) {
     stop("`event_ids` is empty: name at least one id, or leave it out to ask for every event.", call. = FALSE)
   }

@@ -103,8 +103,8 @@ frame alone.
 Every query parameter in the [API reference](https://oddsrelay.io/docs/reference) is a named argument. The API's
 camelCase and R's snake_case both work, so `odds_format = "decimal"` and `oddsFormat = "decimal"` send the same thing.
 A vector becomes one comma-separated value, `TRUE` and `FALSE` become `true` and `false`, a date-time becomes a UTC
-timestamp, and `NULL` is left out. An `event_ids` with no id in it is an error, because the API would answer it with every
-event. `c()` is `NULL` in R, so it asks for every event too: check the length of a list of ids you build.
+timestamp, and `NULL` is left out. An `event_ids` with no id in it is an error, as it matches no event. But
+`c()` is `NULL` in R, so it is left out and asks for every event: check the length of a list of ids you build.
 
 ```r
 now <- Sys.time()
@@ -136,6 +136,9 @@ writeBin(as.vector(packed), "2026-11-17.csv.gz") # a gzip CSV, saved as sent
 Each region has its own archive with its own first day. A date before it signals `oddsrelay_date_out_of_range`, and
 `e$error$earliest` and `e$error$latest` give the range that region holds. Outside `uk` the archive holds bookmakers
 only. A file is charged in full when its download starts; `quote = TRUE` prices any of these calls first.
+
+A day's closing prices, and its closing file, can list a match twice, once for each stay on the board: one event id, and a
+start and prices for each. So never key rows on the id alone.
 
 ## Event states
 

@@ -48,7 +48,7 @@ test_that("filters are written the way the API reads them", {
   expect_error(query_params(list("tennis")), "needs a name")
 })
 
-test_that("an empty list of event ids is refused: the API reads it as every event, at the whole board's price", {
+test_that("an empty list of event ids is refused: it matches no event, and an empty reply would hide the mistake", {
   expect_error(query_params(list(region = "uk", event_ids = character())), "`event_ids` is empty")
   expect_error(query_params(list(eventIds = "")), "`event_ids` is empty")
   expect_error(query_params(list(event_ids = c(" ", ",", "\u00a0"))), "`event_ids` is empty")
