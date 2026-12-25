@@ -1,18 +1,18 @@
+This is an update of the package, from 0.1.0 on CRAN to 0.2.1. NEWS.md lists what changed.
+
 ## Test environments
 
-* local macOS (aarch64-apple-darwin20), R 4.5.3
-* GitHub Actions (macOS, Windows and Ubuntu; R devel, release and oldrel-1), once the repository is public
+* GitHub Actions: macOS (R 4.6.2), Windows (R 4.6.2) and Ubuntu (R-devel of 2026-12-24, R 4.6.2 and R 4.5.3)
 
 ## R CMD check results
 
-`R CMD check --as-cran --no-manual` on the built tarball:
+`R CMD check --as-cran --no-manual`, 25 December 2026, on all five:
 
-0 errors | 0 warnings | 2 notes
+0 errors | 0 warnings | 0 notes
 
-* This is a new submission.
-* The GitHub URLs in `DESCRIPTION` answered 404 because the repository was not yet public when the check ran. They
-  resolve now.
-* README.md and NEWS.md could not be checked locally because pandoc was not installed on that machine.
+## Reverse dependencies
+
+None.
 
 ## Notes for the reviewer
 

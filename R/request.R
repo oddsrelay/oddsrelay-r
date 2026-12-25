@@ -39,7 +39,7 @@ query_params <- function(params) {
   }
   names(params) <- gsub("_([a-z])", "\\U\\1", names(params), perl = TRUE)
   # The API reads one with no id in it (empty, or commas and blanks) as every event, at the whole board's price.
-  if ("eventIds" %in% names(params) && !any(grepl("[^,[:space:]]", params[["eventIds"]]))) {
+  if ("eventIds" %in% names(params) && !any(grepl("[[:alnum:]]", params[["eventIds"]]))) {
     stop("`event_ids` is empty: name at least one id, or leave it out to ask for every event.", call. = FALSE)
   }
   lapply(params, function(value) {

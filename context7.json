@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "OddsRelay for R",
-  "description": "R client for the OddsRelay sports betting odds API: bookmaker odds for the UK & Ireland and 20 more regions, UK bookmakers matched to exchange lay prices, in-play and historical odds as data frames. For models on past prices, odds comparison and studies of how prices move.",
+  "description": "R client for the OddsRelay sports betting odds API: bookmaker odds for the UK & Ireland and 20 more regions, UK and Irish bookmakers matched to exchange lay prices, in-play and historical odds as data frames. For models on past prices, odds comparison and studies of how prices move.",
   "excludeFolders": ["tests", "man"],
   "excludeFiles": ["NEWS.md", "LICENSE.md", "cran-comments.md"],
   "rules": [

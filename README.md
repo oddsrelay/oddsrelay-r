@@ -103,7 +103,8 @@ frame alone.
 Every query parameter in the [API reference](https://oddsrelay.io/docs/reference) is a named argument. The API's
 camelCase and R's snake_case both work, so `odds_format = "decimal"` and `oddsFormat = "decimal"` send the same thing.
 A vector becomes one comma-separated value, `TRUE` and `FALSE` become `true` and `false`, a date-time becomes a UTC
-timestamp, and `NULL` is left out:
+timestamp, and `NULL` is left out. An `event_ids` with no id in it is an error, because the API would answer it with every
+event. `c()` is `NULL` in R, so it asks for every event too: check the length of a list of ids you build.
 
 ```r
 now <- Sys.time()

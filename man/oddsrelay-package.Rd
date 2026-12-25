@@ -79,11 +79,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: OddsRelay \email{hello@oddsrelay.io} [copyright holder]
+\strong{Maintainer}: James OddsRelay \email{hello@oddsrelay.io}
 
-Authors:
+Other contributors:
 \itemize{
-  \item OddsRelay \email{hello@oddsrelay.io} [copyright holder]
+  \item OddsRelay [copyright holder]
 }
 
 }
