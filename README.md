@@ -1,8 +1,12 @@
 # oddsrelay
 
-The OddsRelay R client. One function for each data, lookup and historical route of the [OddsRelay API](https://oddsrelay.io/docs), which
-serves bookmaker odds for the UK & Ireland and 20 more regions as JSON: raw prices in every region, and UK and Irish
-bookmakers matched to exchange lay prices. Replies come back as lists and data frames.
+The R client for the OddsRelay sports betting odds API. One function for each data, lookup and historical route of the
+[OddsRelay API](https://oddsrelay.io/docs), which serves bookmaker odds for the UK & Ireland and 20 more regions as JSON:
+raw prices in every region, and UK and Irish bookmakers matched to exchange lay prices. Replies come back as lists and
+data frames.
+
+Use it for a model on past football, tennis or NBA prices, an odds comparison, or a study of how prices move before the
+start.
 
 ## Install
 

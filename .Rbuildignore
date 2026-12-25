@@ -1,5 +1,6 @@
 ^\.github$
 ^\.gitignore$
+^context7\.json$
 ^\.env$
 ^LICENSE\.md$
 ^cran-comments\.md$

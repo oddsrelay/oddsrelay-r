@@ -1,3 +1,9 @@
+# oddsrelay 0.2.1
+
+* An empty `event_ids` is refused with an error. It was sent as an empty
+  value, which the API reads as every event, at the whole board's price.
+* The description and the README say in plain words what the API serves.
+
 # oddsrelay 0.2.0
 
 * `or_events_state()` and `or_events_changes()`: each event's state in one

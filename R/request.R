@@ -38,6 +38,10 @@ query_params <- function(params) {
          "Pass the key as `.key` or set the ODDSRELAY_KEY environment variable.", call. = FALSE)
   }
   names(params) <- gsub("_([a-z])", "\\U\\1", names(params), perl = TRUE)
+  # The API reads an empty one as every event, at the whole board's price.
+  if ("eventIds" %in% names(params) && !any(nzchar(as.character(params[["eventIds"]])))) {
+    stop("`event_ids` is empty: name at least one id, or leave it out to ask for every event.", call. = FALSE)
+  }
   lapply(params, function(value) {
     if (inherits(value, "POSIXt")) value <- format(value, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
     if (is.logical(value)) value <- tolower(as.character(value))

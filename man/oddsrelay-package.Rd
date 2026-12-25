@@ -4,9 +4,9 @@
 \name{oddsrelay-package}
 \alias{oddsrelay}
 \alias{oddsrelay-package}
-\title{oddsrelay: Client for the 'OddsRelay' Sports Odds API}
+\title{oddsrelay: Client for the 'OddsRelay' Sports Betting Odds API}
 \description{
-Provides one function for each read endpoint of the 'OddsRelay' web service \url{https://oddsrelay.io/docs}, which serves bookmaker odds for the UK and Ireland and 20 more regions, with exchange lay prices for the UK and Ireland. Requests ask for compressed replies, send entity tags so that unchanged data is not transferred again, wait as the service asks when it is busy, and signal refusals as classed conditions that carry the service's error code and request id. Replies are returned as lists and data frames, with the token and rate limit headers attached as attributes.
+Provides one function for each read endpoint of the 'OddsRelay' web service \url{https://oddsrelay.io/docs}, which serves sports betting odds from bookmakers in the UK and Ireland and 20 more regions, with exchange lay prices for the UK and Ireland. Requests ask for compressed replies, send entity tags so that unchanged data is not transferred again, wait as the service asks when it is busy, and signal refusals as classed conditions that carry the service's error code and request id. Replies are returned as lists and data frames, with the token and rate limit headers attached as attributes.
 }
 \section{Your key}{
 
