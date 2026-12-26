@@ -39,7 +39,8 @@ token and rate limit headers ride along as attributes: see
 back prices with exchange lay prices. \code{or_raw()} reads bookmaker and
 exchange prices by event, unpaired, a page at a time. \code{or_event()} reads one
 event's raw prices. These calls spend tokens: pass \code{quote = TRUE} to learn
-what a call costs without making it.
+what a call costs without making it. On \code{"standard"}, \code{"dutching"} and raw,
+a call that names no \code{markets} pays for every market in the feed.
 }
 \details{
 \code{region} is one of the codes \code{or_regions()} lists. \code{or_raw()} also takes
@@ -52,13 +53,15 @@ signals \code{oddsrelay_region_required} otherwise.
 \examples{
 \dontshow{if (interactive() && nzchar(Sys.getenv("ODDSRELAY_KEY"))) withAutoprint(\{ # examplesIf}
 # What would it cost?
-or_odds("standard", region = "uk", sports = "soccer", quote = TRUE)
+or_odds("standard", region = "uk", sports = "soccer", markets = "h2h",
+        bookmakers = "ladbrokes", quote = TRUE)
 
-board <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h")
+board <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h",
+                 bookmakers = "ladbrokes")
 board$data[, c("commence_time", "home_team", "away_team")]
 attr(board, "tokens")
 
-page <- or_raw(region = "uk", sports = "tennis", limit = 50)
+page <- or_raw(region = "uk", sports = "tennis", markets = "h2h", limit = 50)
 page$meta$next_cursor
 \dontshow{\}) # examplesIf}
 }

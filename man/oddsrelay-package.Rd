@@ -41,9 +41,11 @@ every attribute; \code{unclass()} gives the plain list or string.
 \section{Polling}{
 
 For each URL it has fetched in this session, the package keeps the reply's
-\code{ETag} and body, and sends the tag back as \code{If-None-Match}. When nothing has
-changed the API answers 304, which spends no tokens, and the call returns
-the body you already had with \code{attr(x, "not_modified")} set to \code{TRUE}.
+\code{ETag} and body, and sends the tag back as \code{If-None-Match}. A reply that
+hasn't changed is then a 304, which spends no tokens, and the call returns
+the body you already had with \code{attr(x, "not_modified")} set to \code{TRUE}. Ask
+for odds with \code{format = "bare"}: any other odds reply carries the time it
+was made, so its tag changes and you pay for every call.
 }
 
 \section{Errors}{

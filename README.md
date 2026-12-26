@@ -38,7 +38,8 @@ Restart R, then:
 ```r
 library(oddsrelay)
 
-board <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h") # soccer is the API's key for football
+# soccer is the API's key for football, and h2h is the match result
+board <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h", bookmakers = "ladbrokes")
 board$data[, c("commence_time", "home_team", "away_team")]
 
 attr(board, "tokens") # what the call cost and what is left
@@ -58,9 +59,11 @@ takes one code, or several international codes in one call (`uk` is always asked
 one code.
 
 ```r
-page <- or_raw(region = "us", sports = "basketball")
-both <- or_raw(region = c("us", "global"), sports = "basketball") # one board, priced as the two together
-live <- or_raw(region = "us", sports = "basketball", in_play = "only") # prices on events in play
+page <- or_raw(region = "us", sports = "basketball", markets = "h2h")
+# one board, priced as the two together
+both <- or_raw(region = c("us", "global"), sports = "basketball", markets = "h2h")
+# prices on events in play
+live <- or_raw(region = "us", sports = "basketball", markets = "h2h", in_play = "only")
 ```
 
 - The matched boards and the exchanges are served for `uk` only: elsewhere `or_odds()` signals
@@ -160,7 +163,8 @@ If `since` is too old the API signals `oddsrelay_since_expired`: read the states
 `quote = TRUE` asks what a call would cost instead of making it. A quote spends no tokens:
 
 ```r
-quote <- or_odds("standard", region = "uk", quote = TRUE)
+quote <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h", bookmakers = "ladbrokes",
+                 quote = TRUE)
 quote$cost
 quote$remaining
 ```
@@ -168,16 +172,27 @@ quote$remaining
 ## Polling: spend tokens only on changes
 
 For each URL it has fetched in this session, the package keeps the reply's `ETag` and sends it back as
-`If-None-Match`. When nothing has changed the API answers 304, which spends no tokens, and you get back the body you
-already had with `attr(x, "not_modified")` set to `TRUE`:
+`If-None-Match`. Ask for odds with `format = "bare"`, and a reply that hasn't changed is a 304, which is free:
 
 ```r
 repeat {
-  board <- or_odds("standard", region = "uk", sports = "soccer")
-  if (!attr(board, "not_modified")) update_my_screen(board$data)
-  Sys.sleep(poll_seconds)
+  board <- or_odds("standard", region = "uk", sports = "soccer_english_premier_league", markets = "h2h",
+                   bookmakers = "bet365", exchanges = "smarkets", format = "bare")
+  if (!attr(board, "not_modified")) {
+    print(board[, c("commence_time", "home_team", "away_team")]) # with format = "bare", board is the data frame itself
+  }
+  cat(attr(board, "tokens")$cost, "tokens\n") # 0 when nothing has changed
+  Sys.sleep(60)
 }
 ```
+
+- A 304 gives you the data frame you already have, and `attr(board, "not_modified")` is `TRUE`.
+- When anything in the list has changed, even the money available at an exchange, you get the whole new list, at the
+  call's full price.
+- Without `format = "bare"` an odds reply carries the time it was made, so its `ETag` changes and you pay for every
+  call.
+- Name the markets you want. On `standard`, `dutching` and `raw`, a call that names none pays for every market in the
+  feed, even the ones your bookmakers don't have.
 
 ## Paging
 
@@ -186,12 +201,14 @@ repeat {
 ```r
 cursor <- NULL
 repeat {
-  page <- or_raw(region = "uk", sports = "tennis", cursor = cursor)
+  page <- or_raw(region = "uk", sports = "tennis", markets = "h2h", cursor = cursor)
   handle(page$data)
   cursor <- page$meta$next_cursor
   if (is.null(cursor)) break
 }
 ```
+
+A `format = "bare"` page has no `meta`, so it can't give you the next cursor.
 
 ## Errors
 
@@ -213,7 +230,7 @@ Branch on the class or `e$code`, never on the message, which may change. Quote `
 
 ```r
 tryCatch(
-  or_odds("dutching", region = "uk"),
+  or_odds("standard", region = "uk", sports = "soccer", markets = "h2h", bookmakers = "ladbrokes"),
   oddsrelay_insufficient_tokens = function(e) {
     message("needs ", e$cost, " tokens, ", e$remaining, " left until ", e$resets_at)
   }

@@ -4,7 +4,8 @@
 #' back prices with exchange lay prices. `or_raw()` reads bookmaker and
 #' exchange prices by event, unpaired, a page at a time. `or_event()` reads one
 #' event's raw prices. These calls spend tokens: pass `quote = TRUE` to learn
-#' what a call costs without making it.
+#' what a call costs without making it. On `"standard"`, `"dutching"` and raw,
+#' a call that names no `markets` pays for every market in the feed.
 #'
 #' `region` is one of the codes `or_regions()` lists. `or_raw()` also takes
 #' several international codes as one board (`region = c("us", "global")`);
@@ -30,13 +31,15 @@
 #'   [oddsrelay-package].
 #' @examplesIf interactive() && nzchar(Sys.getenv("ODDSRELAY_KEY"))
 #' # What would it cost?
-#' or_odds("standard", region = "uk", sports = "soccer", quote = TRUE)
+#' or_odds("standard", region = "uk", sports = "soccer", markets = "h2h",
+#'         bookmakers = "ladbrokes", quote = TRUE)
 #'
-#' board <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h")
+#' board <- or_odds("standard", region = "uk", sports = "soccer", markets = "h2h",
+#'                  bookmakers = "ladbrokes")
 #' board$data[, c("commence_time", "home_team", "away_team")]
 #' attr(board, "tokens")
 #'
-#' page <- or_raw(region = "uk", sports = "tennis", limit = 50)
+#' page <- or_raw(region = "uk", sports = "tennis", markets = "h2h", limit = 50)
 #' page$meta$next_cursor
 #' @export
 or_odds <- function(type, ..., .key = NULL) {

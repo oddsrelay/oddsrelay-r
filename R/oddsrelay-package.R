@@ -25,9 +25,11 @@
 #'
 #' @section Polling:
 #' For each URL it has fetched in this session, the package keeps the reply's
-#' `ETag` and body, and sends the tag back as `If-None-Match`. When nothing has
-#' changed the API answers 304, which spends no tokens, and the call returns
-#' the body you already had with `attr(x, "not_modified")` set to `TRUE`.
+#' `ETag` and body, and sends the tag back as `If-None-Match`. A reply that
+#' hasn't changed is then a 304, which spends no tokens, and the call returns
+#' the body you already had with `attr(x, "not_modified")` set to `TRUE`. Ask
+#' for odds with `format = "bare"`: any other odds reply carries the time it
+#' was made, so its tag changes and you pay for every call.
 #'
 #' @section Errors:
 #' A refusal signals a condition of class `oddsrelay_error`, with the classes

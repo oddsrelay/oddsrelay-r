@@ -1,3 +1,9 @@
+# oddsrelay (development version)
+
+* Documentation only. The polling loop asks with `format = "bare"`: without it
+  an odds reply is never a free 304. Every call names its markets, as one that
+  names none pays for every market in the feed.
+
 # oddsrelay 0.2.1
 
 * An empty `event_ids` is refused with an error. It was sent as an empty
