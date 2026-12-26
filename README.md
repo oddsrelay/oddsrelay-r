@@ -77,7 +77,7 @@ live <- or_raw(region = "us", sports = "basketball", markets = "h2h", in_play = 
 |---|---|---|
 | `or_odds(type, ...)` | `GET /v2/odds/{type}` | Matched odds for one board: `standard`, `2up`, `dutching`, `each-way`, `extra-place` or `bog` |
 | `or_raw(...)` | `GET /v2/odds/raw` | Bookmaker and exchange prices by event, unpaired, a page at a time |
-| `or_event(id, ...)` | `GET /v2/odds/event/{id}` | One event's raw prices |
+| `or_event(id, ...)` | `GET /v2/odds/event/{id}` | One event's raw prices, in every market. To pay for fewer, use `or_raw()` with `event_ids` and `markets` |
 | `or_sports(...)` | `GET /v2/sports` | Sport and competition keys |
 | `or_events(sport, ...)` | `GET /v2/events` | Upcoming events for one sport key |
 | `or_events_state(...)` | `GET /v2/events/state` | Each event's state in one region: scheduled, started, gone or merged (no tokens) |
