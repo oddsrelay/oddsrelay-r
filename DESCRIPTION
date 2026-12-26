@@ -1,6 +1,6 @@
 Package: oddsrelay
 Title: Client for the 'OddsRelay' Sports Betting Odds API
-Version: 0.2.1
+Version: 0.2.2
 Authors@R: c(
     person("James", "OddsRelay", role = c("aut", "cre"), email = "hello@oddsrelay.io"),
     person("OddsRelay", role = "cph")

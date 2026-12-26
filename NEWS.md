@@ -1,8 +1,10 @@
-# oddsrelay (development version)
+# oddsrelay 0.2.2
 
-* Documentation only. The polling loop asks with `format = "bare"`: without it
-  an odds reply is never a free 304. Every call names its markets, as one that
-  names none pays for every market in the feed.
+* Documentation only. The polling loop asks with `format = "bare"`, so a
+  repeated call is free when nothing has changed. Before, every repeat was paid
+  for.
+* Every `standard` and raw example names its markets, which costs less: a call
+  that names none pays for every market in the feed.
 
 # oddsrelay 0.2.1
 

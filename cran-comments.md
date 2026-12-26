@@ -1,4 +1,4 @@
-This is an update of the package, from 0.1.0 on CRAN to 0.2.1. NEWS.md lists what changed.
+This is an update of the package, from 0.1.0 on CRAN to 0.2.2. NEWS.md lists what changed.
 
 ## Test environments
 

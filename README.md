@@ -178,7 +178,7 @@ For each URL it has fetched in this session, the package keeps the reply's `ETag
 repeat {
   board <- or_odds("standard", region = "uk", sports = "soccer_english_premier_league", markets = "h2h",
                    bookmakers = "bet365", exchanges = "smarkets", format = "bare")
-  if (!attr(board, "not_modified")) {
+  if (!attr(board, "not_modified") && length(board)) {
     print(board[, c("commence_time", "home_team", "away_team")]) # with format = "bare", board is the data frame itself
   }
   cat(attr(board, "tokens")$cost, "tokens\n") # 0 when nothing has changed
